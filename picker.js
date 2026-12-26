@@ -1,12 +1,12 @@
-// Only activated by the side panel in the top frame on chatgpt.com.
+// Only activated by the side panel in the top frame on a supported chat site.
 (() => {
   if (globalThis.marginPickerInstalled) return;
   globalThis.marginPickerInstalled = true;
   let cancel;
 
-  const messageSelector = '[data-message-author-role],[data-message-id]';
+  const messageSelector = '[data-message-author-role],[data-message-id],model-response,user-query,[data-testid="user-message"],.font-claude-response,[data-testid="assistant-message"]';
   const turnSelector = '[data-testid^="conversation-turn"],[data-turn],article,[role="article"]';
-  const bodySelector = '.markdown,.prose,[class*="markdown-body"],[class*="whitespace-pre-wrap"]';
+  const bodySelector = '.markdown,.prose,message-content,.query-text,.standard-markdown,.font-claude-response-body,[class*="markdown-body"],[class*="whitespace-pre-wrap"]';
   const blockSelector = 'p,li,h1,h2,h3,h4,h5,h6,blockquote,code,dt,dd,figcaption';
   const excluded = 'input,textarea,select,button,[role="button"],[role="textbox"],[role="menu"],[role="navigation"],nav,[contenteditable]:not([contenteditable="false"])';
   const types = {PRE:'Code',TABLE:'Table',LI:'List item',P:'Paragraph',BLOCKQUOTE:'Quote',CODE:'Code'};

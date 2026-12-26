@@ -1,4 +1,4 @@
-import {chatId,titleFor,getClips,sections} from './notes.js';
+import {supported,chatId,titleFor,getClips,sections} from './notes.js';
 import {makePDF} from './pdf.js';
 
 const $ = selector => document.querySelector(selector);
@@ -142,7 +142,7 @@ function setMode(next) {
 async function pick() {
   if (port || $('#pick').getAttribute('aria-pressed')==='true') return stopPicking();
   const token=++pickVersion, tab=activeTab, destination=current;
-  if (!tab?.url?.startsWith('https://chatgpt.com/') || !current) return;
+  if (!supported(tab?.url) || !current) return;
   if (!drafts.size) warn('');
   pickerUI(true);
   $('#pick span').textContent='…';
@@ -150,7 +150,7 @@ async function pick() {
   startTimer=setTimeout(()=>{
     if (token!==pickVersion) return;
     stopPicking();
-    warn('The page did not respond. Refresh ChatGPT and try again, or highlight text and click Use selection.');
+    warn('The page did not respond. Refresh the chat and try again, or highlight text and click Use selection.');
   },3500);
   try {
     await chrome.scripting.executeScript({target:{tabId:tab.id},files:['picker.js']});
@@ -162,7 +162,7 @@ async function pick() {
       if (port!==connection) return;
       port=null;
       stopPicking();
-      if (error) warn('Picker disconnected. Refresh ChatGPT and try again. '+error.message);
+      if (error) warn('Picker disconnected. Refresh the chat and try again. '+error.message);
     });
     connection.onMessage.addListener(async msg=>{
       if (port!==connection || current!==destination) return;
@@ -180,14 +180,14 @@ async function pick() {
   } catch (error) {
     if (token===pickVersion) {
       stopPicking();
-      warn('Check Margin’s site access on chatgpt.com and refresh the tab. '+error.message);
+      warn('Check Margin’s site access for this site and refresh the tab. '+error.message);
     }
   }
 }
 async function useSelection() {
   stopPicking();
   const tab=activeTab, token=pickVersion;
-  if (!tab?.url?.startsWith('https://chatgpt.com/') || !current) return;
+  if (!supported(tab?.url) || !current) return;
   try {
     const [frame]=await chrome.scripting.executeScript({
       target:{tabId:tab.id},
@@ -195,7 +195,7 @@ async function useSelection() {
     });
     if (token!==pickVersion || frame?.result?.path!==new URL(tab.url).pathname) return;
     const text=frame.result.text;
-    if (!text.trim()) return warn('Highlight the text in ChatGPT first, then click Use selection.');
+    if (!text.trim()) return warn('Highlight the text in the chat first, then click Use selection.');
     if (text.length>500000) return warn('Choose a smaller passage.');
     if (mode==='cards') await newCard(text,'Passage');
     else await appendLong(text);
@@ -208,13 +208,14 @@ async function refresh() {
   const id=usePad?'_pad':chatId(tab?.url);
   if (activeTab?.id!==tab?.id || activeTab?.url!==tab?.url || id!==current) stopPicking();
   activeTab=tab;
-  heading=usePad?'Scratchpad':id?titleFor(tab,id):'Open a ChatGPT conversation';
+  if (tab?.id!==layoutTab || tab?.status==='loading' || (supported(tab?.url) && !layoutPort)) connectLayout(tab);
+  heading=usePad?'Scratchpad':id?titleFor(tab,id):'Open ChatGPT, Claude or Gemini';
   $('h1').textContent=heading;
   $('h1').title=heading;
   $('#chat').setAttribute('aria-pressed',String(!usePad));
   $('#pad').setAttribute('aria-pressed',String(usePad));
   $('#hint').textContent=usePad?'Shared across all your chats.':id?'':'Open a chat or send your first message. You can use the Scratchpad anytime.';
-  $('#selection').disabled=$('#pick').disabled=!tab?.url?.startsWith('https://chatgpt.com/');
+  $('#selection').disabled=$('#pick').disabled=!supported(tab?.url);
   if (current===id) return;
   current=id;
   $('main').hidden=!id;
@@ -286,9 +287,43 @@ async function start() {
   $('#export').onclick=()=>download(current);
   $('#backup').onclick=()=>download();
   window.addEventListener('keydown',e=>{if(e.key==='Escape') stopPicking();});
-  window.addEventListener('pagehide',stopPicking);
+  window.addEventListener('pagehide',()=>{stopPicking();layoutPort?.disconnect();});
   chrome.tabs.onActivated.addListener(info=>{if(info.windowId===activeWindow)refresh();});
   chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(tab.active && tab.windowId===activeWindow)refresh();});
   await refresh();
 }
 start().catch(()=>warn('Could not load local notes. Check the extension permissions.'));
+
+// The native panel normally reduces the tab viewport. Only reserve the missing
+// width when a browser presents its panel above the page instead.
+let layoutTab,layoutPort,layoutVersion=0;
+async function connectLayout(tab) {
+  if (!chrome.tabs.getZoom) return;
+  const seq=++layoutVersion;
+  layoutPort?.disconnect();
+  layoutPort=null;
+  layoutTab=tab?.id;
+  if (!supported(tab?.url)) return;
+  try {
+    await chrome.scripting.executeScript({target:{tabId:tab.id},files:['layout.js']});
+    if (seq!==layoutVersion) return;
+    const channel=chrome.tabs.connect(tab.id,{name:'margin-layout',frameId:0});
+    layoutPort=channel;
+    channel.onDisconnect.addListener(()=>{
+      void chrome.runtime.lastError;
+      if(layoutPort===channel) layoutPort=null;
+    });
+    await sizeLayout();
+  } catch { /* Keep Chrome's native layout if the page is still navigating. */ }
+}
+async function sizeLayout() {
+  const channel=layoutPort;
+  if(!channel) return;
+  try {
+    const zoom=await chrome.tabs.getZoom(layoutTab);
+    const side=(await chrome.sidePanel.getLayout?.())?.side || 'right';
+    if(channel===layoutPort) channel.postMessage({width:window.innerWidth,zoom,side});
+  } catch { /* The tab may have closed. */ }
+}
+window.addEventListener('resize',sizeLayout);
+chrome.tabs.onZoomChange?.addListener(e=>{if(e.tabId===layoutTab)sizeLayout();});

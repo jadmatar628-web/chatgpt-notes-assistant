@@ -1,18 +1,28 @@
-// Only the conversation ID is needed. Ignore query parameters and project prefixes.
-export function chatId(url) {
-  try {
-    const u = new URL(url);
-    if (u.origin === 'https://chatgpt.com') {
-      return u.pathname.match(/\/c\/([A-Za-z0-9_-]+)(?:\/|$)/)?.[1] || null;
-    }
-  } catch { /* Chrome hides the URL of tabs outside the allowed site. */ }
-  return null;
+export const hosts = ['https://chatgpt.com','https://claude.ai','https://gemini.google.com'];
+export function supported(url) {
+  try {return hosts.includes(new URL(url).origin);} catch {return false;}
 }
 
-export function titleFor(tab, id) {
+// Preserve v1 ChatGPT keys. Dots cannot occur in the original IDs.
+export function chatId(url) {
+  if (!supported(url)) return null;
+  const {origin,pathname}=new URL(url);
+  if (origin===hosts[0]) return pathname.match(/\/c\/([\w-]+)(?:\/|$)/)?.[1] || null;
+  if (origin===hosts[1]) {
+    const id=pathname.match(/^\/chat\/([\w-]+)\/?$/)?.[1];
+    return id ? 'claude.'+id : null;
+  }
+  const match=pathname.match(/^\/(?:u\/(\d+)\/)?(?:app|gem)(?:\/[\w-]+)?\/([\w-]+)\/?$/);
+  if (!match || /^\/(?:u\/\d+\/)?gem\/[^/]+\/?$/.test(pathname)) return null;
+  return 'gemini.'+(match[1] || '0')+'.'+match[2];
+}
+
+export function titleFor(tab,id) {
   if (!id) return 'Scratchpad';
-  const name = tab.title?.replace(/^ChatGPT\s*[-–—]\s*/i, '').trim();
-  return name && name !== 'ChatGPT' ? name : 'Chat ' + id.slice(0,8);
+  const provider=id.startsWith('claude.')?'Claude':id.startsWith('gemini.')?'Gemini':'';
+  const name=tab.title?.replace(/^(?:ChatGPT|Claude|(?:Google )?Gemini)\s*[-–—]\s*/i,'').replace(/\s+[-–—]\s+(?:Claude|(?:Google )?Gemini)$/i,'').trim();
+  const title=name && !/^(ChatGPT|Claude|(?:Google )?Gemini)$/i.test(name)?name:'Chat '+id.split('.').pop().slice(0,8);
+  return provider ? provider+' · '+title : title;
 }
 
 export function getClips(data, id) {

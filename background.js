@@ -1,11 +1,11 @@
-import {chatId, titleFor} from './notes.js';
+import {chatId, titleFor, hosts} from './notes.js';
 
 chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true});
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id:'clip', title:'Save to Margin', contexts:['selection'],
-      documentUrlPatterns:['https://chatgpt.com/*']
+      documentUrlPatterns:hosts.map(origin=>origin+'/*')
     });
   });
 });
