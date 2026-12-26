@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Margin — Notes for ChatGPT",
+  "version": "1.2.0",
+  "description": "Pick text from ChatGPT, organize editable cards, write a long note and export your notes as PDF.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "storage", "contextMenus", "scripting"],
+  "host_permissions": ["https://chatgpt.com/*"],
+  "action": { "default_title": "Open Margin" },
+  "icons": {"16":"icon16.png","48":"icon48.png","128":"icon128.png"},
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "panel.html" }
+}

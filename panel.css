@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f8f9fc; --paper: #fff; --ink: #172842; --muted: #576981;
+  --line: #dce3ed; --accent: #235acc; --tint: #e9effe; --warn:#b32630;
+  font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#141922; --paper:#1d2532; --ink:#ecf2ff; --muted:#acbbcf;
+    --line:#354154; --accent:#91b7ff; --tint:#213454; --warn:#ff999d;
+  }
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0; height:100dvh;min-height:360px; display:flex; flex-direction:column; padding:0 16px; background:var(--bg); color:var(--ink)}
+button {cursor:pointer; font:inherit; font-weight:600; color:var(--accent)}
+button {background:none; border:0; border-radius:7px; padding:6px 9px; font-size:13px}
+button:hover {background:var(--tint)}
+button:disabled {opacity:.46; cursor:default}
+:focus-visible {outline:2px solid var(--accent); outline-offset:1px}
+header, footer, .status, nav, #export {display:flex;align-items:center;gap:8px}
+header {padding:12px 0}
+strong {font-size:19px; letter-spacing:-.6px}
+#export {margin-left:auto; background:var(--paper); border:1px solid var(--line);gap:5px}
+#export:hover {border-color:var(--accent)}
+nav {border-bottom:1px solid var(--line);gap:18px}
+nav button {padding:6px 1px 10px; border-radius:0; color:var(--muted);border-bottom:2px solid transparent}
+nav button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+h1 {letter-spacing:-.45px; margin:13px 0; font-size:19px; line-height:1.3; overflow-wrap:anywhere; display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+p {margin:0 0 12px; font-size:13px; color:var(--muted)}
+#hint:empty {display:none}
+main {min-height:0;display:flex;flex-direction:column;flex:1}
+textarea {width:100%;flex:1 0 auto; min-height:36vh; resize:vertical; padding:14px; border-radius:10px; color:var(--ink);background:var(--paper);border:1px solid var(--line);font:15px/1.65 "Segoe UI",system-ui,sans-serif; tab-size:4}
+textarea::placeholder {color:var(--muted)}
+.status, footer {font-size:12px; color:var(--muted); justify-content:space-between; padding:8px 1px}
+#state {color:var(--accent)}
+footer {border-top:1px solid var(--line);margin-top:auto}
+footer button {padding-right:0;font-size:12px}
+#error {color:var(--warn);overflow-wrap:anywhere}
+.tools,.modes,#pick,.cardhead {display:flex;align-items:center}
+.tools,.cardhead {justify-content:space-between;gap:6px}
+.modes {background:var(--line);border-radius:9px;padding:3px;flex:1}
+.modes button {flex:1;white-space:nowrap;padding:5px;color:var(--muted)}
+.modes button[aria-pressed=true] {background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0001}
+#total {font-size:11px; color:var(--accent)}
+#pick {background:var(--tint);color:var(--accent);gap:5px;min-height:36px}
+#pick[aria-pressed=true] {color:var(--paper);background:var(--accent)}
+#pick:disabled {opacity:.4}
+#guidance {margin:8px 0 0;padding:9px;border-radius:7px;background:var(--tint);color:var(--accent);font-size:12px}
+#stack {overflow:auto;padding:2px 3px 6px;flex:1}
+#new {border:1px dashed var(--accent);width:100%;padding:8px}
+#empty {text-align:center;padding:32px 10px}
+#empty strong {font-size:16px;letter-spacing:-.2px}
+#empty p {margin-top:10px;line-height:1.6}
+#text {min-height:90px;flex:1;resize:none;margin:1px 0 6px}
+article {border:1px solid var(--line);border-radius:12px;padding:10px 12px 6px;margin:10px 0;background:var(--paper)}
+article:focus-within {border-color:var(--accent)}
+.cardhead {font-weight:600;color:var(--muted);font-size:12px}
+article textarea {display:block;min-height:62px;max-height:40vh;padding:5px 0;border:0;border-radius:0;font:14px/1.55 "Segoe UI",system-ui,sans-serif}
+article textarea:focus {outline:none}
+article.code textarea {font:13px/1.5 Consolas,monospace}
+article button {font-size:12px;padding:5px 0}
+article button:hover {text-decoration:underline;background:transparent}
+.remove {color:var(--muted)}
+.remove:hover {color:var(--warn)}
+#state {text-align:end}
+@media(max-width:290px){#pick span {display:none}body{padding:0 9px}.modes button{font-size:12px}}
+
+header small {font-size:11px;color:var(--muted)}
+#selection {padding:4px 0;font-size:12px}
+.status {flex-wrap:wrap;gap:4px}
+#error {max-height:22vh;overflow:auto}
+#close {font:24px/1 system-ui;color:var(--muted);padding:4px 7px} #close:hover {color:var(--ink)}

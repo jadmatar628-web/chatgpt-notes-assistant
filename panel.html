@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Margin</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icon48.png" width="28" height="28" alt="">
+    <strong>Margin</strong><small>1.2.0</small>
+    <button id="export" disabled title="Export the long note and cards as one PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>PDF
+    </button>
+    <button id="close" title="Close Margin" aria-label="Close Margin">×</button>
+  </header>
+  <nav aria-label="Note location">
+    <button id="chat" aria-pressed="true">This chat</button>
+    <button id="pad" aria-pressed="false">Scratchpad</button>
+  </nav>
+  <section id="intro">
+    <h1 dir="auto">Opening notes…</h1>
+    <p id="hint"></p>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <main hidden>
+    <div class="tools">
+      <div class="modes">
+        <button id="cards" aria-pressed="true">Cards <span id="total">0</span></button>
+        <button id="long" aria-pressed="false">Long note</button>
+      </div>
+      <button id="pick" aria-pressed="false" title="Pick an element from ChatGPT" aria-label="Pick an element from ChatGPT">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H4a1 1 0 0 0-1 1v4M3 12v4a1 1 0 0 0 1 1h3M12 3h4a1 1 0 0 1 1 1v3"/>
+          <path d="m9 9 12 5-5 2-2 5z" fill="currentColor"/>
+        </svg>
+        <span>Pick</span>
+      </button>
+    </div>
+    <p id="guidance" role="status" hidden></p>
+    <div class="status"><button id="selection" title="Save text you highlighted manually on the page">Use selection</button><span id="count"></span><span id="state" role="status"></span></div>
+    <section id="stack">
+      <button id="new">+ New card</button>
+      <div id="clips"></div>
+      <div id="empty">
+        <strong>Collect ideas here</strong>
+        <p>Click Pick, then click a paragraph or code block in the chat. Each click creates an editable card.</p>
+        <p>Use Long note to keep everything on one page.</p>
+      </div>
+    </section>
+    <textarea hidden disabled id="text" dir="auto" aria-label="Long note" placeholder="Write here or use Pick to append a passage…" spellcheck="true"></textarea>
+  </main>
+  <footer><span>On this device</span><button id="backup">Export all as PDF</button></footer>
+</body>
+</html>
